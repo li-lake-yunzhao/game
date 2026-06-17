@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫猫争霸赛</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+body {
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  background: #e3f2fd;
+  color: #1a237e;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+#app {
+  width: 1000px;
+  height: 700px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 3px solid #1976D2;
+  box-shadow: 0 0 40px rgba(25, 118, 210, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Scene background */
+.scene-grass { background: linear-gradient(180deg, rgba(135,206,235,0.85) 0%, rgba(152,251,152,0.85) 60%, rgba(34,139,34,0.85) 100%), url('79A026538E7E23FC0918A59A4D4E63D9.jpg'); background-size: cover; background-position: center; }
+.scene-plains { background: linear-gradient(180deg, rgba(135,206,235,0.85) 0%, rgba(245,222,179,0.85) 60%, rgba(222,184,135,0.85) 100%), url('image.jpeg'); background-size: cover; background-position: center; }
+.scene-mountain { background: linear-gradient(180deg, rgba(176,196,222,0.85) 0%, rgba(139,115,85,0.85) 60%, rgba(107,66,38,0.85) 100%), url('B4A23D8172B749FFB1FCF780241BAF3F.jpg'); background-size: cover; background-position: center; }
+.scene-sea { background: linear-gradient(180deg, rgba(135,206,235,0.85) 0%, rgba(65,105,225,0.85) 60%, rgba(0,0,128,0.85) 100%), url('CF2ADFC3380BA6063B3A93B3AEA9B336.jpg'); background-size: cover; background-position: center; }
+
+/* Screens */
+.screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+.screen.active { display: flex; }
+
+/* Menu Screen */
+#menu-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(227,242,253,0.92) 0%, rgba(187,222,251,0.92) 50%, rgba(255,255,255,0.92) 100%), url('5A6B2A62A302EFE8A6E8CB0288AD03AE.jpg');
+  background-size: cover;
+  background-position: center;
+}
+#menu-screen h1 {
+  font-size: 64px;
+  margin-bottom: 10px;
+  color: #0d47a1;
+  text-shadow: 0 0 20px rgba(25, 118, 210, 0.4);
+}
+#menu-screen .subtitle {
+  font-size: 18px;
+  color: #546e7a;
+  margin-bottom: 50px;
+}
+.menu-btn {
+  padding: 16px 48px;
+  margin: 10px;
+  font-size: 20px;
+  border: 2px solid #1976D2;
+  background: rgba(25, 118, 210, 0.1);
+  color: #1565C0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 280px;
+  text-align: center;
+}
+.menu-btn:hover { background: #1976D2; color: #fff; transform: scale(1.05); }
+.menu-btn:active { transform: scale(0.95); }
+
+/* Team Select Screen */
+#team-screen {
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(227,242,253,0.95) 100%), url('C0F55653FBDC28C5C44A1B68BE494454.jpg');
+  background-size: cover;
+  background-position: center;
+}
+#team-screen h2 { margin-bottom: 16px; font-size: 24px; color: #0d47a1; }
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 800px;
+}
+.cat-card {
+  background: rgba(25, 118, 210, 0.04);
+  border: 2px solid rgba(25, 118, 210, 0.15);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  color: #1a237e;
+}
+.cat-card:hover { border-color: #1976D2; background: rgba(25, 118, 210, 0.1); }
+.cat-card.selected { border-color: #4CAF50; background: rgba(76,175,80,0.12); }
+.cat-card.in-team { border-color: #1976D2; background: rgba(25, 118, 210, 0.15); }
+.cat-card .ce { font-size: 28px; }
+.cat-card .cn { font-size: 13px; margin-top: 4px; }
+.cat-card .cs { font-size: 11px; color: #78909c; }
+.team-info { margin-bottom: 12px; color: #1976D2; font-size: 14px; }
+.start-btn {
+  padding: 12px 40px;
+  font-size: 18px;
+  border: 2px solid #1976D2;
+  background: rgba(25, 118, 210, 0.1);
+  color: #1565C0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.start-btn:hover { background: #1976D2; color: #fff; }
+.start-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Starter Select */
+#starter-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+#starter-screen h2 { margin-bottom: 20px; font-size: 22px; color: #0d47a1; }
+.starter-grid { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 700px; }
+.starter-card {
+  background: rgba(25, 118, 210, 0.04);
+  border: 2px solid rgba(25, 118, 210, 0.15);
+  border-radius: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  min-width: 120px;
+  color: #1a237e;
+}
+.starter-card:hover { border-color: #1976D2; background: rgba(25, 118, 210, 0.1); }
+.starter-card .se { font-size: 32px; }
+.starter-card .sn { font-size: 14px; margin-top: 4px; }
+.starter-card .ss { font-size: 11px; color: #78909c; }
+
+/* Battle Screen */
+#battle-screen {
+  flex-direction: column;
+  background-size: cover;
+  transition: background 0.5s;
+}
+.battle-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+  background: rgba(25, 118, 210, 0.08);
+  border-bottom: 1px solid rgba(25, 118, 210, 0.15);
+  color: #0d47a1;
+}
+.battle-title { font-size: 16px; font-weight: bold; }
+.battle-mode { font-size: 12px; color: #546e7a; }
+.battle-scene { font-size: 13px; color: #37474f; }
+
+.battle-main {
+  flex: 1;
+  display: flex;
+  padding: 10px 20px;
+  gap: 20px;
+  min-height: 0;
+}
+.player-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.player-panel.p2 { align-items: flex-end; }
+.player-panel.p2 .panel-content { align-items: flex-end; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #37474f;
+}
+.hearts { font-size: 18px; letter-spacing: 2px; }
+.hearts .dead { opacity: 0.25; filter: grayscale(1); }
+
+.cat-display {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.cat-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #0d47a1;
+}
+.cat-name .emoji { font-size: 20px; }
+
+.stat-row {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: #546e7a;
+}
+.stat-row .label { color: #90a4ae; }
+
+.hp-bar-wrap {
+  width: 100%;
+  height: 18px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+.hp-bar-fill {
+  height: 100%;
+  border-radius: 9px;
+  transition: width 0.4s ease;
+  background: linear-gradient(90deg, #4CAF50, #8BC34A);
+}
+.hp-bar-fill.low { background: linear-gradient(90deg, #f44336, #ff9800); }
+.hp-bar-fill.mid { background: linear-gradient(90deg, #ff9800, #FFEB3B); }
+.hp-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+.energy-text { font-size: 12px; color: #64B5F6; }
+
+/* Status effects */
+.status-icons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.status-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.status-badge.buff { border-color: #4CAF50; color: #81C784; }
+.status-badge.debuff { border-color: #f44336; color: #e57373; }
+.status-badge.poison { border-color: #9C27B0; color: #CE93D8; }
+.status-badge.shield { border-color: #2196F3; color: #64B5F6; }
+
+/* Skills area */
+.skills-area {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-top: auto;
+}
+.skill-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid rgba(25, 118, 210, 0.25);
+  background: rgba(25, 118, 210, 0.04);
+  color: #1565C0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.skill-btn:hover:not(:disabled) { border-color: #1976D2; background: rgba(25, 118, 210, 0.12); }
+.skill-btn.selected { border-color: #1976D2; background: rgba(25, 118, 210, 0.2); }
+.skill-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.skill-btn .sk-cost { color: #1976D2; font-size: 10px; }
+.skill-btn .sk-dmg { color: #e53935; font-size: 10px; }
+.skill-btn .sk-desc { color: #90a4ae; font-size: 10px; }
+
+.action-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  margin-top: 4px;
+}
+.confirm-btn {
+  padding: 8px 20px;
+  font-size: 13px;
+  border: 2px solid #1976D2;
+  background: rgba(25, 118, 210, 0.1);
+  color: #1565C0;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 1;
+  transition: all 0.2s;
+}
+.confirm-btn:hover:not(:disabled) { background: #1976D2; color: #fff; }
+.confirm-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.confirm-btn.ready { border-color: #1565C0; background: rgba(25, 118, 210, 0.25); color: #0d47a1; animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+.switch-btn {
+  padding: 8px 12px;
+  font-size: 12px;
+  border: 1px solid #1976D2;
+  background: rgba(25, 118, 210, 0.06);
+  color: #1565C0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.switch-btn:hover { background: rgba(25, 118, 210, 0.15); }
+.switch-btn.selected { background: rgba(25, 118, 210, 0.25); border-color: #1976D2; }
+
+/* Battle Log */
+.battle-log {
+  height: 110px;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(25, 118, 210, 0.15);
+  padding: 8px 16px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: #37474f;
+}
+.battle-log::-webkit-scrollbar { width: 4px; }
+.battle-log::-webkit-scrollbar-thumb { background: #1976D2; border-radius: 2px; }
+.log-entry { padding: 2px 0; border-bottom: 1px solid rgba(0,0,0,0.04); }
+.log-entry.important { font-weight: bold; }
+.log-entry.p1 { color: #1565C0; }
+.log-entry.p2 { color: #e53935; }
+.log-entry.system { color: #6a1b9a; }
+.log-entry.win { color: #e65100; font-size: 14px; text-align: center; }
+
+/* Overlay */
+.overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(13, 71, 161, 0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 100;
+}
+.overlay.active { display: flex; }
+.overlay h2 { font-size: 42px; margin-bottom: 10px; color: #fff; }
+.overlay p { font-size: 16px; color: #e3f2fd; margin-bottom: 20px; }
+.overlay .restart-btn {
+  padding: 12px 36px;
+  font-size: 18px;
+  border: 2px solid #fff;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.overlay .restart-btn:hover { background: #1976D2; border-color: #1976D2; }
+.rep-card {
+  background: rgba(255,255,255,0.12);
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 10px;
+  padding: 14px 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  min-width: 110px;
+  color: #fff;
+}
+.rep-card:hover { border-color: #fff; background: rgba(255,255,255,0.25); transform: scale(1.05); }
+.rep-card .re { font-size: 32px; }
+.rep-card .rn { font-size: 14px; margin-top: 4px; }
+.rep-card .rhp { font-size: 11px; color: #bbdefb; }
+
+/* Cat visual */
+.cat-visual {
+  font-size: 52px;
+  text-align: center;
+  margin: 4px 0;
+  transition: transform 0.2s;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cat-sprite { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,0.05); }
+.cat-sprite-sm { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,0.05); }
+.cat-visual.hit { animation: hitShake 0.3s; }
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+.cat-visual.faint { animation: faintAnim 0.5s forwards; }
+@keyframes faintAnim {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.3) rotate(90deg); }
+}
+.cat-visual.switch-in { animation: switchIn 0.3s; }
+@keyframes switchIn {
+  0% { opacity: 0; transform: translateY(-20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Switch panel */
+.switch-panel {
+  display: none;
+  background: #ffffff;
+  border: 1px solid #1976D2;
+  border-radius: 8px;
+  padding: 10px;
+  position: absolute;
+  z-index: 50;
+  min-width: 180px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.switch-panel.active { display: block; }
+.switch-panel .sp-title { font-size: 13px; color: #1976D2; margin-bottom: 8px; }
+.switch-option {
+  padding: 6px 10px;
+  margin: 3px 0;
+  font-size: 12px;
+  border: 1px solid rgba(25, 118, 210, 0.2);
+  background: rgba(25, 118, 210, 0.04);
+  color: #1a237e;
+  border-radius: 5px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all 0.15s;
+}
+.switch-option:hover { background: rgba(25, 118, 210, 0.1); border-color: #1976D2; }
+.switch-option:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* 2P indicator */
+.p2-indicator {
+  font-size: 10px;
+  color: #1976D2;
+  margin-left: 4px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Menu Screen -->
+  <div id="menu-screen" class="screen active">
+    <h1>猫猫争霸赛</h1>
+    <div class="subtitle">回合制精灵对战</div>
+    <div class="menu-btn" onclick="startSinglePlayer()"> 单机模式（对战AI）</div>
+    <div class="menu-btn" onclick="startLocalMultiplayer()">👥 联机模式（本地同屏）</div>
+  </div>
+
+  <!-- Team Select Screen -->
+  <div id="team-screen" class="screen">
+    <h2>选择你的队伍（选5只精灵）</h2>
+    <div class="team-info" id="team-info">已选择: 0 / 5</div>
+    <div class="team-grid" id="team-grid"></div>
+    <button class="start-btn" id="team-start-btn" onclick="confirmTeam()" disabled>确认队伍</button>
+  </div>
+
+  <!-- Starter Select Screen -->
+  <div id="starter-screen" class="screen">
+    <h2> 选择首发精灵</h2>
+    <div class="starter-grid" id="starter-grid"></div>
+  </div>
+
+  <!-- Battle Screen -->
+  <div id="battle-screen" class="screen">
+    <div class="battle-top">
+      <div class="battle-title">猫猫争霸赛</div>
+      <div class="battle-mode" id="battle-mode-display">单机模式</div>
+      <div class="battle-scene" id="battle-scene-display">草地</div>
+    </div>
+    <div class="battle-main" id="battle-main">
+      <!-- Player 1 -->
+      <div class="player-panel p1" id="panel-p1">
+        <div class="panel-header">
+          <span>玩家1</span>
+          <span class="hearts" id="hearts-p1"></span>
+        </div>
+        <div class="cat-display" id="cat-display-p1">
+          <div class="cat-visual" id="cat-visual-p1"></div>
+          <div class="cat-name"><span class="emoji" id="cat-emoji-p1"></span><span id="cat-name-p1"></span></div>
+          <div class="hp-bar-wrap"><div class="hp-bar-fill" id="hp-bar-p1"></div><div class="hp-text" id="hp-text-p1"></div></div>
+          <div class="stat-row">
+            <span><span class="label">速度</span> <span id="speed-p1"></span></span>
+            <span><span class="label">攻击</span> <span id="attack-p1"></span></span>
+          </div>
+          <div class="energy-text">能量: <span id="energy-p1"></span>/20</div>
+          <div class="status-icons" id="status-p1"></div>
+        </div>
+        <div class="skills-area" id="skills-p1"></div>
+        <div class="action-bar">
+          <button class="switch-btn" id="switch-btn-p1" onclick="openSwitchPanel(0)">更换</button>
+          <button class="confirm-btn" id="confirm-btn-p1" onclick="confirmAction(0)">确认行动</button>
+        </div>
+      </div>
+
+      <!-- Player 2 -->
+      <div class="player-panel p2" id="panel-p2">
+        <div class="panel-header">
+          <span>玩家2</span>
+          <span class="hearts" id="hearts-p2"></span>
+        </div>
+        <div class="cat-display" id="cat-display-p2">
+          <div class="cat-visual" id="cat-visual-p2"></div>
+          <div class="cat-name"><span class="emoji" id="cat-emoji-p2"></span><span id="cat-name-p2"></span></div>
+          <div class="hp-bar-wrap"><div class="hp-bar-fill" id="hp-bar-p2"></div><div class="hp-text" id="hp-text-p2"></div></div>
+          <div class="stat-row">
+            <span><span class="label">速度</span> <span id="speed-p2"></span></span>
+            <span><span class="label">攻击</span> <span id="attack-p2"></span></span>
+          </div>
+          <div class="energy-text">能量: <span id="energy-p2"></span>/20</div>
+          <div class="status-icons" id="status-p2"></div>
+        </div>
+        <div class="skills-area" id="skills-p2"></div>
+        <div class="action-bar" style="flex-direction:row-reverse">
+          <button class="switch-btn" id="switch-btn-p2" onclick="openSwitchPanel(1)">更换</button>
+          <button class="confirm-btn" id="confirm-btn-p2" onclick="confirmAction(1)">确认行动</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Switch Panel -->
+    <div class="switch-panel" id="switch-panel-1"></div>
+    <div class="switch-panel" id="switch-panel-2"></div>
+
+    <!-- Battle Log -->
+    <div class="battle-log" id="battle-log"></div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay" id="game-over-overlay">
+      <h2 id="result-title">胜利！</h2>
+      <p id="result-sub">恭喜你获得胜利！</p>
+      <button class="restart-btn" onclick="restartGame()">重新开始</button>
+    </div>
+
+    <!-- Replacement Overlay -->
+    <div class="overlay" id="replacement-overlay" style="z-index:50;">
+      <h2 style="font-size:28px;margin-bottom:12px;">选择替换精灵</h2>
+      <p style="font-size:14px;color:#ccc;margin-bottom:16px;" id="replacement-hint">请选择一只精灵上场</p>
+      <div class="replacement-grid" id="replacement-grid" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:600px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const SCENES = ['草地', '平原', '高山', '海边'];
+const ALL_CATS = [
+  {
+    id: 0, name: '侠客剑猫', emoji: '🗡️', maxHp: 120, speed: 70, baseAttack: 25, priority: 1,
+    image: '侠客剑猫.jpg',
+    skills: [
+      { name: '剑气斩', type: 'attack', cost: 5, damage: 30, desc: '基础攻击' },
+      { name: '居合突刺', type: 'attack', cost: 8, damage: 45, priorityBoost: 1, desc: '本回合先手+1', prioritySelf: true },
+      { name: '剑意护体', type: 'defense', cost: 6, damage: 0, dmgReduction: 0.5, desc: '本回合减伤50%' },
+      { name: '狂风剑舞', type: 'attack', cost: 10, damage: 60, selfEffects: [{ type: 'speedDown', duration: 2, value: 10 }], desc: '自身速度-10（2回合）' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  },
+  {
+    id: 1, name: '鹿角小鹿猫', emoji: '🦌', maxHp: 130, speed: 55, baseAttack: 20, priority: 0,
+    image: '鹿角小鹿猫.jpg',
+    skills: [
+      { name: '鹿角撞击', type: 'attack', cost: 4, damage: 25, desc: '基础攻击' },
+      { name: '自然之力', type: 'status', cost: 6, damage: 0, selfEffects: [{ type: 'attackUp', duration: 2, value: 0.3 }], desc: '自身攻击+30%（2回合）' },
+      { name: '藤蔓缠绕', type: 'status', cost: 7, damage: 0, targetEffects: [{ type: 'speedDown', duration: 2, value: 0.2 }], desc: '敌方速度-20%（2回合）' },
+      { name: '森林庇护', type: 'defense', cost: 5, damage: 0, shield: 20, desc: '获得护盾（抵挡20伤害）' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  },
+  {
+    id: 2, name: '居家三花猫', emoji: '🐈', maxHp: 140, speed: 50, baseAttack: 22, priority: 0,
+    image: '居家三花猫.jpg',
+    skills: [
+      { name: '爪击', type: 'attack', cost: 3, damage: 20, desc: '基础攻击' },
+      { name: '啃咬', type: 'attack', cost: 5, damage: 35, desc: '无特殊' },
+      { name: '慵懒护盾', type: 'defense', cost: 4, damage: 0, dmgReduction: 0.4, desc: '本回合减伤40%' },
+      { name: '撒娇', type: 'status', cost: 6, damage: 0, targetEffects: [{ type: 'attackDown', duration: 2, value: 0.3 }], desc: '敌方攻击-30%（2回合）' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  },
+  {
+    id: 3, name: '粉尾公主猫', emoji: '👑', maxHp: 100, speed: 60, baseAttack: 15, priority: 0,
+    image: '粉尾公主猫.jpg',
+    skills: [
+      { name: '公主权杖', type: 'attack', cost: 4, damage: 20, desc: '基础攻击' },
+      { name: '皇家祝福', type: 'status', cost: 7, damage: 0, selfEffects: [{ type: 'attackUp', duration: 2, value: 0.3 }, { type: 'defenseUp', duration: 2, value: 0.3 }], desc: '自身攻击+30%,防御+30%（2回合）' },
+      { name: '粉尾治愈', type: 'status', cost: 8, damage: 0, heal: 30, desc: '恢复自身HP 30点' },
+      { name: '传承光辉', type: 'status', cost: 5, damage: 0, desc: '增益效果延续给下一只精灵' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  },
+  {
+    id: 4, name: '机械天线猫', emoji: '📡', maxHp: 110, speed: 85, baseAttack: 18, priority: 2,
+    image: '机械天线猫.jpg',
+    skills: [
+      { name: '电磁脉冲', type: 'attack', cost: 5, damage: 25, desc: '基础攻击' },
+      { name: '超频扫描', type: 'status', cost: 6, damage: 0, priorityBoost: 2, desc: '本回合先手+2', prioritySelf: true },
+      { name: '能量护盾', type: 'defense', cost: 5, damage: 0, shield: 25, desc: '获得护盾（抵挡25伤害）' },
+      { name: '数据入侵', type: 'status', cost: 8, damage: 0, targetEffects: [{ type: 'defenseDown', duration: 2, value: 0.3 }], desc: '敌方防御-30%（2回合）' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  },
+  {
+    id: 5, name: '林间射手猫', emoji: '🏹', maxHp: 105, speed: 80, baseAttack: 28, priority: 1,
+    image: '林间射手猫.jpg',
+    skills: [
+      { name: '精准射击', type: 'attack', cost: 4, damage: 30, desc: '基础攻击' },
+      { name: '连射', type: 'attack', cost: 7, damage: 50, desc: '无特殊' },
+      { name: '毒箭', type: 'attack', cost: 6, damage: 20, targetEffects: [{ type: 'poison', duration: 3, value: 10 }], desc: '使其中毒（3回合）' },
+      { name: '疾风步', type: 'status', cost: 5, damage: 0, selfEffects: [{ type: 'speedUp', duration: 2, value: 0.2 }], desc: '自身速度+20%（2回合）' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  },
+  {
+    id: 6, name: '魔法法师猫', emoji: '🧙', maxHp: 95, speed: 65, baseAttack: 30, priority: 0,
+    image: '魔法法师猫.jpg',
+    skills: [
+      { name: '魔法弹', type: 'attack', cost: 4, damage: 25, desc: '基础攻击' },
+      { name: '火焰风暴', type: 'attack', cost: 9, damage: 55, desc: '无特殊' },
+      { name: '寒冰护盾', type: 'defense', cost: 6, damage: 0, dmgReduction: 0.5, reflectDmg: 10, desc: '本回合减伤50%,反弹10伤害' },
+      { name: '魔力增幅', type: 'status', cost: 7, damage: 0, selfEffects: [{ type: 'attackUp', duration: 2, value: 0.5 }], desc: '自身攻击+50%（2回合）' },
+      { name: '获得能量', type: 'energy', cost: 0, energyGain: 5, desc: '+5能量' }
+    ]
+  }
+];
+
+// ===================== GAME STATE =====================
+let G = {
+  mode: '', // 'single' | 'local'
+  difficulty: 'normal',
+  scene: '',
+  turn: 0,
+  phase: 'choose', // 'choose' | 'execute' | 'done'
+  players: [
+    { lives: 4, maxLives: 4, team: [], activeIdx: -1, starter: -1, action: null, confirmed: false, isAI: false, switchTarget: -1 },
+    { lives: 4, maxLives: 4, team: [], activeIdx: -1, starter: -1, action: null, confirmed: false, isAI: false, switchTarget: -1 }
+  ],
+  logs: [],
+  isProcessing: false,
+  princessTransfer: [false, false] // tracks if princess buffs should transfer
+};
+
+let replacementResolve = null;
+
+function cloneCat(template) {
+  return {
+    ...template,
+    currentHp: template.maxHp,
+    energy: 10,
+    fainted: false,
+    status: {},
+    tempPriority: template.priority,
+    tempDmgReduction: 0,
+    tempShield: 0,
+    usedEnergySkill: false,
+    lastActionInfo: null
+  };
+}
+
+function catImgHtml(cat, sizeClass) {
+  const src = encodeURIComponent(cat.image);
+  return `<img src="${src}" class="${sizeClass}" alt="${cat.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" onload="this.style.display=''"><span style="display:none">${cat.emoji}</span>`;
+}
+
+// ===================== HELPERS =====================
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[rand(0, arr.length - 1)]; }
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = rand(0, i); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+function statusLabel(s) {
+  const map = {
+    attackUp: '攻击↑', defenseUp: '防御↑', speedUp: '速度↑',
+    attackDown: '攻击↓', defenseDown: '防御↓',
+    poison: '☠️中毒', shield: '🛡️护盾'
+  };
+  return map[s] || s;
+}
+
+function statusClass(s) {
+  if (['attackUp','defenseUp','speedUp'].includes(s)) return 'buff';
+  if (['attackDown','defenseDown'].includes(s)) return 'debuff';
+  if (s === 'poison') return 'poison';
+  if (s === 'shield') return 'shield';
+  return '';
+}
+
+// ===================== AI LOGIC =====================
+function aiDecide(playerIdx) {
+  const p = G.players[playerIdx];
+  const cat = p.team[p.activeIdx];
+  if (!cat || cat.fainted) return;
+  const usable = cat.skills.map((s, i) => ({ skill: s, idx: i })).filter(s => s.skill.cost <= cat.energy);
+  const difficulty = G.difficulty;
+  
+  if (difficulty === 'easy') {
+    const r = Math.random();
+    if (r < 0.5) {
+      if (usable.length > 0) { p.action = { type: 'skill', skillIdx: pick(usable).idx }; }
+      else { p.action = { type: 'skill', skillIdx: 4 }; }
+    } else if (r < 0.8) {
+      p.action = { type: 'skill', skillIdx: 4 };
+    } else {
+      const alive = p.team.filter((c, i) => !c.fainted && i !== p.activeIdx);
+      if (alive.length > 0) {
+        p.action = { type: 'switch', target: p.team.indexOf(pick(alive)) };
+      } else {
+        p.action = usable.length > 0 ? { type: 'skill', skillIdx: pick(usable).idx } : { type: 'skill', skillIdx: 4 };
+      }
+    }
+  } else if (difficulty === 'normal' || difficulty === 'hard') {
+    const hpRatio = cat.currentHp / cat.maxHp;
+    if (hpRatio < 0.3 && difficulty === 'normal') {
+      const alive = p.team.filter((c, i) => !c.fainted && i !== p.activeIdx);
+      if (alive.length > 0 && Math.random() < 0.6) {
+        p.action = { type: 'switch', target: p.team.indexOf(pick(alive)) };
+        return;
+      }
+    }
+    const atkSkills = usable.filter(s => s.skill.type === 'attack');
+    const hasEnergySkill = usable.some(s => s.skill.type === 'energy');
+    if (atkSkills.length > 0 && (difficulty === 'hard' || cat.energy >= 5)) {
+      atkSkills.sort((a, b) => b.skill.damage - a.skill.damage);
+      p.action = { type: 'skill', skillIdx: atkSkills[0].idx };
+    } else if (hasEnergySkill) {
+      p.action = { type: 'skill', skillIdx: usable.find(s => s.skill.type === 'energy').idx };
+    } else if (usable.length > 0) {
+      p.action = { type: 'skill', skillIdx: usable[0].idx };
+    } else {
+      p.action = { type: 'skill', skillIdx: 4 };
+    }
+  }
+  p.confirmed = true;
+}
+
+// ===================== BATTLE ENGINE =====================
+function getEffectiveStat(cat, stat) {
+  let val = cat[stat];
+  if (stat === 'speed') {
+    if (cat.status.speedUp) val = Math.floor(val * (1 + cat.status.speedUp.value));
+    if (cat.status.speedDown) val = Math.floor(val * (1 - cat.status.speedDown.value));
+    if (cat.status.speedDownSelf) val -= cat.status.speedDownSelf.value;
+  }
+  if (stat === 'baseAttack') {
+    let atk = val;
+    if (cat.status.attackUp) atk = Math.floor(atk * (1 + cat.status.attackUp.value));
+    if (cat.status.attackDown) atk = Math.floor(atk * (1 - cat.status.attackDown.value));
+    return atk;
+  }
+  return val;
+}
+
+function getDefenseMultiplier(cat) {
+  let m = 1;
+  if (cat.status.defenseUp) m -= cat.status.defenseUp.value;
+  if (cat.status.defenseDown) m += cat.status.defenseDown.value;
+  return Math.max(0.1, m);
+}
+
+function applyStatus(cat, effect, fromPrincess) {
+  const type = effect.type;
+  const dur = effect.duration;
+  const val = effect.value;
+  if (type === 'poison') {
+    cat.status.poison = { duration: dur, value: val, fromPrincess };
+  } else if (type === 'attackUp') {
+    cat.status.attackUp = { duration: dur, value: val, fromPrincess };
+  } else if (type === 'defenseUp') {
+    cat.status.defenseUp = { duration: dur, value: val, fromPrincess };
+  } else if (type === 'speedUp') {
+    cat.status.speedUp = { duration: dur, value: val, fromPrincess };
+  } else if (type === 'attackDown') {
+    cat.status.attackDown = { duration: dur, value: val, fromPrincess };
+  } else if (type === 'defenseDown') {
+    cat.status.defenseDown = { duration: dur, value: val, fromPrincess };
+  } else if (type === 'speedDown') {
+    if (effect.selfOnly) {
+      cat.status.speedDownSelf = { duration: dur, value: val };
+    } else {
+      cat.status.speedDown = { duration: dur, value: val, fromPrincess };
+    }
+  }
+}
+
+function decayStatus(cat) {
+  for (const key in cat.status) {
+    if (cat.status[key] && cat.status[key].duration !== undefined) {
+      cat.status[key].duration--;
+      if (cat.status[key].duration <= 0) delete cat.status[key];
+    }
+  }
+}
+
+function clearNonPrincessStatus(cat, keepFromPrincess) {
+  for (const key in cat.status) {
+    if (keepFromPrincess && cat.status[key]?.fromPrincess) continue;
+    delete cat.status[key];
+  }
+}
+
+function applyTurnPriority(cat, boost) {
+  cat.tempPriority = cat.priority + (boost || 0);
+}
+
+function resetTempPriority(cat) {
+  cat.tempPriority = cat.priority;
+}
+
+function calculateDamage(attacker, defender, skill, playerIdx) {
+  let baseDmg = skill.damage || 0;
+  let atk = getEffectiveStat(attacker, 'baseAttack');
+  let defMul = getDefenseMultiplier(defender);
+  let dmg = Math.floor(baseDmg * (atk / 15) * defMul);
+  dmg = Math.max(0, dmg);
+  if (defender.tempDmgReduction > 0) {
+    dmg = Math.floor(dmg * (1 - defender.tempDmgReduction));
+  }
+  if (defender.tempShield > 0) {
+    const blocked = Math.min(defender.tempShield, dmg);
+    defender.tempShield -= blocked;
+    dmg -= blocked;
+    addLog(`🛡️ ${defender.name} 的护盾抵挡了 ${blocked} 点伤害！`, 'system');
+  }
+  return Math.max(0, dmg);
+}
+
+function addLog(text, cls = '') {
+  G.logs.push({ text, cls });
+  renderLog();
+}
+
+function addPlayerLog(playerIdx, text, cls = '') {
+  addLog(text, `p${playerIdx + 1} ${cls}`);
+}
+
+// ===================== EXECUTE TURN =====================
+async function executeTurn() {
+  if (G.isProcessing) return;
+  G.isProcessing = true;
+  G.phase = 'execute';
+  
+  const p1 = G.players[0], p2 = G.players[1];
+  const c1 = p1.team[p1.activeIdx], c2 = p2.team[p2.activeIdx];
+  
+  addLog(`--- 第 ${G.turn} 回合 ---`, 'system');
+  
+  // Step 1: Execute switches first
+  for (let pi = 0; pi < 2; pi++) {
+    const p = G.players[pi];
+    if (p.action && p.action.type === 'switch') {
+      const oldCat = p.team[p.activeIdx];
+      const newIdx = p.action.target;
+      if (oldCat && !oldCat.fainted) {
+        // Check princess transfer
+        const hasPrincessBuff = G.princessTransfer[pi];
+        if (hasPrincessBuff) {
+          // Keep buffs, they transfer
+        } else {
+          clearNonPrincessStatus(oldCat, false);
+        }
+        G.princessTransfer[pi] = false;
+      }
+      p.activeIdx = newIdx;
+      const newCat = p.team[newIdx];
+      addPlayerLog(pi, `更换 ${oldCat.name} → ${newCat.name}`);
+      // If princess buffs exist, transfer them
+      if (hasPrincessBuff && oldCat) {
+        for (const key in oldCat.status) {
+          if (oldCat.status[key]?.fromPrincess) {
+            newCat.status[key] = { ...oldCat.status[key] };
+          }
+        }
+      }
+      newCat.tempPriority = newCat.priority;
+      newCat.tempDmgReduction = 0;
+      newCat.tempShield = 0;
+      renderBattle();
+      await sleep(300);
+    }
+  }
+  
+  // Check if both switched -> no skills
+  const p1Skill = p1.action && p1.action.type === 'skill';
+  const p2Skill = p2.action && p2.action.type === 'skill';
+  
+  if (!p1Skill && !p2Skill) {
+    // Both switched or did nothing with skills
+    addLog('双方均未释放技能', 'system');
+    endTurn();
+    return;
+  }
+  
+  // Step 2: Determine order for skill users
+  const attackers = [];
+  if (p1Skill) {
+    const cat = p1.team[p1.activeIdx];
+    const skill = cat.skills[p1.action.skillIdx];
+    let priority = cat.tempPriority;
+    if (skill.prioritySelf) priority += skill.priorityBoost;
+    attackers.push({ playerIdx: 0, cat, skill, skillIdx: p1.action.skillIdx, priority, speed: getEffectiveStat(cat, 'speed') });
+  }
+  if (p2Skill) {
+    const cat = p2.team[p2.activeIdx];
+    const skill = cat.skills[p2.action.skillIdx];
+    let priority = cat.tempPriority;
+    if (skill.prioritySelf) priority += skill.priorityBoost;
+    attackers.push({ playerIdx: 1, cat, skill, skillIdx: p2.action.skillIdx, priority, speed: getEffectiveStat(cat, 'speed') });
+  }
+  
+  attackers.sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    if (b.speed !== a.speed) return b.speed - a.speed;
+    return Math.random() > 0.5 ? 1 : -1;
+  });
+  
+  // Reset temp stats
+  for (const p of G.players) {
+    const ac = p.team[p.activeIdx];
+    if (ac && !ac.fainted) {
+      ac.tempDmgReduction = 0;
+      ac.tempShield = 0;
+    }
+  }
+  
+  // Apply defense/shield skills
+  for (const a of attackers) {
+    const cat = a.cat;
+    const skill = a.skill;
+    if (skill.type === 'defense' || skill.type === 'status') {
+      if (skill.dmgReduction) cat.tempDmgReduction = skill.dmgReduction;
+      if (skill.shield) cat.tempShield = skill.shield;
+    }
+  }
+  
+  // Step 3: Execute skills in order
+  for (const a of attackers) {
+    if (a.cat.fainted) continue;
+    const defenderIdx = a.playerIdx === 0 ? 1 : 0;
+    const defPlayer = G.players[defenderIdx];
+    const defCat = defPlayer.team[defPlayer.activeIdx];
+    if (!defCat || defCat.fainted) {
+      // Defender's cat already fainted, find next
+      const next = defPlayer.team.findIndex((c, i) => !c.fainted && i !== defPlayer.activeIdx);
+      if (next >= 0) {
+        defPlayer.activeIdx = next;
+        addPlayerLog(defenderIdx, `自动更换 ${defPlayer.team[defPlayer.activeIdx].name}`);
+        renderBattle();
+        await sleep(300);
+      } else {
+        continue;
+      }
+    }
+    
+    const skill = a.skill;
+    const cat = a.cat;
+    const newDefCat = defPlayer.team[defPlayer.activeIdx];
+    
+    addPlayerLog(a.playerIdx, `${cat.name} 使用 ${skill.name}`, '');
+    
+    if (skill.type === 'attack') {
+      const dmg = calculateDamage(cat, newDefCat, skill, a.playerIdx);
+      if (dmg > 0) {
+        newDefCat.currentHp = Math.max(0, newDefCat.currentHp - dmg);
+        addPlayerLog(a.playerIdx, `💥 造成 ${dmg} 点伤害！`);
+        // Visual feedback
+        const visEl = document.getElementById(`cat-visual-p${defenderIdx + 1}`);
+        if (visEl) { visEl.classList.remove('hit'); void visEl.offsetWidth; visEl.classList.add('hit'); }
+      } else {
+        addLog('但没有造成伤害', 'system');
+      }
+      
+      // Reflect damage
+      if (skill.reflectDmg && newDefCat.tempDmgReduction > 0) {
+        const reflect = skill.reflectDmg;
+        cat.currentHp = Math.max(0, cat.currentHp - reflect);
+        addPlayerLog(defenderIdx, `🪞 反弹 ${reflect} 点伤害！`);
+      }
+    }
+    
+    if (skill.type === 'status') {
+      // Self effects
+      if (skill.selfEffects) {
+        const isPrincess = cat.id === 3;
+        for (const eff of skill.selfEffects) {
+          if (eff.type === 'speedDown' && eff.value > 0) {
+            applyStatus(cat, { ...eff, selfOnly: true }, false);
+            addLog(`${cat.name} 速度降低 ${eff.value}！（${eff.duration}回合）`, 'system');
+          } else {
+            applyStatus(cat, eff, isPrincess);
+            addLog(`${cat.name} ${statusLabel(eff.type)}！（${eff.duration}回合）`, 'system');
+          }
+        }
+        if (isPrincess) G.princessTransfer[a.playerIdx] = true;
+      }
+      // Target effects
+      if (skill.targetEffects) {
+        for (const eff of skill.targetEffects) {
+          if (newDefCat && !newDefCat.fainted) {
+            applyStatus(newDefCat, eff, false);
+            addLog(`${newDefCat.name} ${statusLabel(eff.type)}！（${eff.duration}回合）`, 'system');
+          }
+        }
+      }
+      // Heal
+      if (skill.heal) {
+        const healAmt = skill.heal;
+        cat.currentHp = Math.min(cat.maxHp, cat.currentHp + healAmt);
+        addLog(`${cat.name} 恢复了 ${healAmt} 点HP！`, 'system');
+      }
+      // Princess special: 传承光辉 - mark for transfer
+      if (skill.name === '传承光辉') {
+        G.princessTransfer[a.playerIdx] = true;
+        addLog(`✨ 增益效果将在切换时延续！`, 'system');
+      }
+    }
+    
+    if (skill.type === 'defense') {
+      if (skill.dmgReduction) {
+        addLog(`${cat.name} 进入防御姿态，减伤 ${Math.round(skill.dmgReduction * 100)}%`, 'system');
+      }
+      if (skill.shield) {
+        addLog(`${cat.name} 获得了 ${skill.shield} 点护盾！`, 'system');
+      }
+    }
+    
+    if (skill.type === 'energy') {
+      const gain = skill.energyGain || 5;
+      const before = cat.energy;
+      cat.energy = Math.min(20, cat.energy + gain);
+      const actual = cat.energy - before;
+      addLog(`${cat.name} 获得 ${actual} 点能量（${cat.energy}/20）`, 'system');
+    }
+    
+    // Consume energy (not for energy type)
+    if (skill.type !== 'energy' && skill.cost > 0) {
+      cat.energy = Math.max(0, cat.energy - skill.cost);
+    }
+    
+    // Check faint after each skill
+    renderBattle();
+    await sleep(400);
+    
+    if (newDefCat && newDefCat.currentHp <= 0 && !newDefCat.fainted) {
+      await handleFaint(defenderIdx);
+      renderBattle();
+      await sleep(300);
+      if (G.players[defenderIdx].lives <= 0) {
+        endGame(a.playerIdx);
+        return;
+      }
+    }
+    if (cat.currentHp <= 0 && !cat.fainted) {
+      await handleFaint(a.playerIdx);
+      renderBattle();
+      await sleep(300);
+      if (G.players[a.playerIdx].lives <= 0) {
+        endGame(defenderIdx);
+        return;
+      }
+    }
+  }
+  
+  // Step 4: End of turn - poison damage
+  for (let pi = 0; pi < 2; pi++) {
+    const p = G.players[pi];
+    const cat = p.team[p.activeIdx];
+    if (cat && !cat.fainted && cat.status.poison) {
+      const poisonDmg = cat.status.poison.value;
+      cat.currentHp = Math.max(0, cat.currentHp - poisonDmg);
+      addPlayerLog(pi, `☠️ ${cat.name} 受中毒影响，损失 ${poisonDmg} 点HP！`);
+      renderBattle();
+      await sleep(300);
+      if (cat.currentHp <= 0) {
+        await handleFaint(pi);
+        renderBattle();
+        await sleep(300);
+        if (G.players[pi].lives <= 0) {
+          endGame(pi === 0 ? 1 : 0);
+          return;
+        }
+      }
+    }
+  }
+  
+  // Step 5: Decay status durations and reset temp priority
+  for (const p of G.players) {
+    const cat = p.team[p.activeIdx];
+    if (cat && !cat.fainted) {
+      decayStatus(cat);
+      resetTempPriority(cat);
+    }
+  }
+  
+  endTurn();
+}
+
+async function handleFaint(playerIdx) {
+  const p = G.players[playerIdx];
+  const cat = p.team[p.activeIdx];
+  if (!cat || cat.fainted) return;
+  cat.fainted = true;
+  p.lives = Math.max(0, p.lives - 1);
+  addPlayerLog(playerIdx, `💔 ${cat.name} 被击败！生命值 -1（剩余 ${p.lives}）`, 'important');
+  
+  // Visual
+  const visEl = document.getElementById(`cat-visual-p${playerIdx + 1}`);
+  if (visEl) { visEl.classList.remove('hit'); void visEl.offsetWidth; visEl.classList.add('faint'); }
+  
+  if (p.lives <= 0) return;
+  
+  const alive = p.team.filter((c, i) => !c.fainted);
+  if (alive.length === 0) {
+    addPlayerLog(playerIdx, `💀 队伍全部精灵被击败！`, 'important');
+    p.lives = 0;
+    return;
+  }
+  
+  // Check if this player is human (needs to choose)
+  const isHuman = G.mode === 'local' || (G.mode === 'single' && playerIdx === 0);
+  
+  let chosenIdx;
+  if (isHuman) {
+    await sleep(500);
+    chosenIdx = await waitForReplacement(playerIdx);
+  } else {
+    // AI auto-select first alive cat
+    chosenIdx = p.team.findIndex((c, i) => !c.fainted);
+  }
+  
+  if (chosenIdx < 0) {
+    addPlayerLog(playerIdx, `💀 队伍全部精灵被击败！`, 'important');
+    p.lives = 0;
+    return;
+  }
+  
+  p.activeIdx = chosenIdx;
+  const newCat = p.team[chosenIdx];
+  newCat.energy = Math.max(newCat.energy, 10);
+  addPlayerLog(playerIdx, `🔄 ${newCat.name} 上场！`, '');
+  clearNonPrincessStatus(newCat, true);
+  G.princessTransfer[playerIdx] = false;
+  
+  const newVis = document.getElementById(`cat-visual-p${playerIdx + 1}`);
+  if (newVis) { newVis.classList.remove('faint'); void newVis.offsetWidth; newVis.classList.add('switch-in'); }
+}
+
+function waitForReplacement(playerIdx) {
+  return new Promise((resolve) => {
+    replacementResolve = resolve;
+    showReplacementUI(playerIdx);
+  });
+}
+
+function showReplacementUI(playerIdx) {
+  const p = G.players[playerIdx];
+  const pname = playerIdx === 0 ? '玩家1' : '玩家2';
+  document.getElementById('replacement-hint').textContent = `${pname} 请选择上场的精灵`;
+  const grid = document.getElementById('replacement-grid');
+  grid.innerHTML = '';
+  p.team.forEach((cat, idx) => {
+    if (cat.fainted) return;
+    const card = document.createElement('div');
+    card.className = 'rep-card';
+    card.innerHTML = `<div class="re">${catImgHtml(cat, 'cat-sprite-sm')}</div>
+      <div class="rn">${cat.name}</div>
+      <div class="rhp">HP: ${cat.currentHp}/${cat.maxHp}</div>`;
+    card.onclick = () => selectReplacement(playerIdx, idx);
+    grid.appendChild(card);
+  });
+  document.getElementById('replacement-overlay').classList.add('active');
+}
+
+function hideReplacementUI() {
+  document.getElementById('replacement-overlay').classList.remove('active');
+  document.getElementById('replacement-grid').innerHTML = '';
+}
+
+function selectReplacement(playerIdx, catIdx) {
+  hideReplacementUI();
+  if (replacementResolve) {
+    const resolve = replacementResolve;
+    replacementResolve = null;
+    resolve(catIdx);
+  }
+}
+
+function endTurn() {
+  G.turn++;
+  G.phase = 'choose';
+  G.isProcessing = false;
+  for (const p of G.players) {
+    p.action = null;
+    p.confirmed = false;
+    p.switchTarget = -1;
+  }
+  G.princessTransfer = [false, false];
+  renderBattle();
+  enableUI();
+  
+  // Auto-act for AI
+  if (G.mode === 'single') {
+    setTimeout(() => {
+      if (G.players[1].confirmed === false && G.phase === 'choose') {
+        aiDecide(1);
+        if (G.players[1].confirmed) {
+          renderBattle();
+          checkBothConfirmed();
+        }
+      }
+    }, 500);
+  }
+}
+
+function endGame(winnerIdx) {
+  const winner = winnerIdx === 0 ? '玩家1' : '玩家2';
+  const titleEl = document.getElementById('result-title');
+  const subEl = document.getElementById('result-sub');
+  if (winnerIdx === 0 && G.mode === 'single') {
+    titleEl.textContent = '🎉 胜利！';
+    subEl.textContent = '你击败了AI对手！';
+  } else if (winnerIdx === 1 && G.mode === 'single') {
+    titleEl.textContent = '😿 失败...';
+    subEl.textContent = 'AI对手击败了你！';
+  } else {
+    titleEl.textContent = `🎉 ${winner} 获得胜利！`;
+    subEl.textContent = '精彩的比赛！';
+  }
+  document.getElementById('game-over-overlay').classList.add('active');
+  G.phase = 'done';
+  G.isProcessing = false;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ===================== UI RENDERING =====================
+function renderBattle() {
+  for (let pi = 0; pi < 2; pi++) {
+    const p = G.players[pi];
+    const prefix = `p${pi + 1}`;
+    
+    // Hearts
+    const heartsEl = document.getElementById(`hearts-${prefix}`);
+    heartsEl.innerHTML = '';
+    for (let i = 0; i < p.maxLives; i++) {
+      const span = document.createElement('span');
+      span.textContent = '❤️';
+      if (i >= p.lives) span.className = 'dead';
+      heartsEl.appendChild(span);
+    }
+    
+    const cat = p.team[p.activeIdx];
+    if (cat && !cat.fainted) {
+      document.getElementById(`cat-visual-${prefix}`).innerHTML = catImgHtml(cat, 'cat-sprite');
+      document.getElementById(`cat-emoji-${prefix}`).textContent = cat.emoji;
+      document.getElementById(`cat-name-${prefix}`).textContent = cat.name;
+      
+      const hpPct = Math.max(0, cat.currentHp / cat.maxHp * 100);
+      const hpBar = document.getElementById(`hp-bar-${prefix}`);
+      hpBar.style.width = hpPct + '%';
+      hpBar.className = 'hp-bar-fill' + (hpPct < 30 ? ' low' : hpPct < 60 ? ' mid' : '');
+      document.getElementById(`hp-text-${prefix}`).textContent = `${cat.currentHp}/${cat.maxHp}`;
+      
+      document.getElementById(`speed-${prefix}`).textContent = getEffectiveStat(cat, 'speed');
+      document.getElementById(`attack-${prefix}`).textContent = getEffectiveStat(cat, 'baseAttack');
+      document.getElementById(`energy-${prefix}`).textContent = cat.energy;
+      
+      // Status icons
+      const statusEl = document.getElementById(`status-${prefix}`);
+      statusEl.innerHTML = '';
+      for (const [key, val] of Object.entries(cat.status)) {
+        if (val && val.duration !== undefined) {
+          const badge = document.createElement('span');
+          badge.className = `status-badge ${statusClass(key)}`;
+          badge.textContent = `${statusLabel(key)} ${val.duration}`;
+          statusEl.appendChild(badge);
+        }
+      }
+      if (cat.tempShield > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'status-badge shield';
+        badge.textContent = `🛡️ ${cat.tempShield}`;
+        statusEl.appendChild(badge);
+      }
+      
+      // Skills
+      renderSkills(pi);
+    } else {
+      document.getElementById(`cat-visual-${prefix}`).textContent = '💀';
+      document.getElementById(`cat-emoji-${prefix}`).textContent = '💀';
+      document.getElementById(`cat-name-${prefix}`).textContent = '已击败';
+      document.getElementById(`hp-bar-${prefix}`).style.width = '0%';
+      document.getElementById(`hp-text-${prefix}`).textContent = '0/0';
+      document.getElementById(`speed-${prefix}`).textContent = '-';
+      document.getElementById(`attack-${prefix}`).textContent = '-';
+      document.getElementById(`energy-${prefix}`).textContent = '-';
+      document.getElementById(`status-${prefix}`).innerHTML = '';
+      document.getElementById(`skills-${prefix}`).innerHTML = '<div style="color:#666;font-size:12px;padding:8px;">精灵已击败</div>';
+    }
+    
+    // Confirm button
+    const confirmBtn = document.getElementById(`confirm-btn-${prefix}`);
+    const switchBtn = document.getElementById(`switch-btn-${prefix}`);
+    if (G.phase === 'choose') {
+      if (p.confirmed) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = '⏳ 等待中...';
+        confirmBtn.className = 'confirm-btn ready';
+        switchBtn.disabled = true;
+      } else {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = '✓ 确认行动';
+        confirmBtn.className = 'confirm-btn';
+        switchBtn.disabled = false;
+      }
+    } else {
+      confirmBtn.disabled = true;
+      switchBtn.disabled = true;
+    }
+  }
+}
+
+function renderSkills(playerIdx) {
+  const p = G.players[playerIdx];
+  const cat = p.team[p.activeIdx];
+  if (!cat || cat.fainted) return;
+  const container = document.getElementById(`skills-p${playerIdx + 1}`);
+  container.innerHTML = '';
+  
+  cat.skills.forEach((skill, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'skill-btn';
+    const canUse = skill.cost <= cat.energy && !p.confirmed && G.phase === 'choose';
+    btn.disabled = !canUse;
+    
+    const isSelected = p.action && p.action.type === 'skill' && p.action.skillIdx === idx;
+    if (isSelected) btn.classList.add('selected');
+    
+    let label = `${skill.name}`;
+    if (skill.cost > 0) label += ` <span class="sk-cost">⚡${skill.cost}</span>`;
+    if (skill.damage) label += ` <span class="sk-dmg">💥${skill.damage}</span>`;
+    label += ` <span class="sk-desc">${skill.desc}</span>`;
+    if (skill.type === 'energy') label = `🔋 ${skill.name} <span class="sk-desc">${skill.desc}</span>`;
+    btn.innerHTML = label;
+    
+    btn.onclick = () => {
+      if (G.phase !== 'choose' || p.confirmed) return;
+      selectSkill(playerIdx, idx);
+    };
+    container.appendChild(btn);
+  });
+}
+
+function selectSkill(playerIdx, skillIdx) {
+  const p = G.players[playerIdx];
+  if (p.confirmed || G.phase !== 'choose') return;
+  const cat = p.team[p.activeIdx];
+  const skill = cat.skills[skillIdx];
+  if (skill.cost > cat.energy) return;
+  p.action = { type: 'skill', skillIdx };
+  p.switchTarget = -1;
+  renderBattle();
+}
+
+function openSwitchPanel(playerIdx) {
+  if (G.phase !== 'choose') return;
+  const p = G.players[playerIdx];
+  if (p.confirmed) return;
+  const pid = playerIdx + 1;
+  const panel = document.getElementById(`switch-panel-${pid}`);
+  const rect = document.getElementById(`switch-btn-p${pid}`).getBoundingClientRect();
+  const appRect = document.getElementById('app').getBoundingClientRect();
+  panel.style.top = (rect.bottom - appRect.top + 4) + 'px';
+  if (playerIdx === 1) {
+    panel.style.right = '20px';
+    panel.style.left = 'auto';
+  } else {
+    panel.style.left = '20px';
+    panel.style.right = 'auto';
+  }
+  
+  let html = '<div class="sp-title">选择替换精灵：</div>';
+  p.team.forEach((cat, idx) => {
+    if (idx === p.activeIdx || cat.fainted) return;
+    const src = encodeURIComponent(cat.image);
+    html += `<button class="switch-option" onclick="selectSwitch(${playerIdx}, ${idx})"><img src="${src}" style="width:24px;height:24px;vertical-align:middle;border-radius:4px;object-fit:contain;background:rgba(255,255,255,0.1);margin-right:4px" onerror="this.outerHTML='${cat.emoji}'"> ${cat.name} (HP: ${cat.currentHp}/${cat.maxHp})</button>`;
+  });
+  if (p.team.filter((c, i) => !c.fainted && i !== p.activeIdx).length === 0) {
+    html += '<div style="color:#666;font-size:12px;">没有可替换的精灵</div>';
+  }
+  panel.innerHTML = html;
+  panel.classList.add('active');
+}
+
+function selectSwitch(playerIdx, targetIdx) {
+  if (G.phase !== 'choose') return;
+  const p = G.players[playerIdx];
+  if (p.confirmed) return;
+  p.action = { type: 'switch', target: targetIdx };
+  p.switchTarget = targetIdx;
+  document.getElementById(`switch-panel-${playerIdx + 1}`).classList.remove('active');
+  renderBattle();
+}
+
+function confirmAction(playerIdx) {
+  const p = G.players[playerIdx];
+  if (!p.action || p.confirmed || G.phase !== 'choose' || G.isProcessing) return;
+  p.confirmed = true;
+  document.getElementById(`switch-panel-${playerIdx + 1}`).classList.remove('active');
+  renderBattle();
+  checkBothConfirmed();
+}
+
+function checkBothConfirmed() {
+  if (G.players[0].confirmed && G.players[1].confirmed && G.phase === 'choose') {
+    disableUI();
+    executeTurn();
+  }
+}
+
+function disableUI() {
+  for (let i = 0; i < 2; i++) {
+    document.getElementById(`confirm-btn-p${i + 1}`).disabled = true;
+    document.getElementById(`switch-btn-p${i + 1}`).disabled = true;
+  }
+}
+
+function enableUI() {
+  for (let i = 0; i < 2; i++) {
+    const p = G.players[i];
+    if (!p.confirmed && G.phase === 'choose') {
+      document.getElementById(`confirm-btn-p${i + 1}`).disabled = false;
+      document.getElementById(`switch-btn-p${i + 1}`).disabled = false;
+    }
+  }
+}
+
+function renderLog() {
+  const logEl = document.getElementById('battle-log');
+  logEl.innerHTML = '';
+  G.logs.forEach(log => {
+    const div = document.createElement('div');
+    div.className = 'log-entry ' + log.cls;
+    div.textContent = log.text;
+    logEl.appendChild(div);
+  });
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ===================== SETUP =====================
+function startSinglePlayer() {
+  G.mode = 'single';
+  G.difficulty = 'normal';
+  document.getElementById('battle-mode-display').textContent = '🧑 单机模式';
+  window._teamPhase = 1;
+  showTeamSelect(1);
+}
+
+function startLocalMultiplayer() {
+  G.mode = 'local';
+  document.getElementById('battle-mode-display').textContent = '👥 联机模式';
+  window._teamPhase = 1;
+  showTeamSelect(1);
+}
+
+function showTeamSelect(playerNum) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const teamScreen = document.getElementById('team-screen');
+  teamScreen.classList.add('active');
+  
+  const title = teamScreen.querySelector('h2');
+  title.textContent = playerNum === 1 ? '🏠 玩家1 选择队伍（选5只）' : '🏠 玩家2 选择队伍（选5只）';
+  
+  const grid = document.getElementById('team-grid');
+  grid.innerHTML = '';
+  
+  ALL_CATS.forEach((cat, idx) => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.dataset.idx = idx;
+    card.innerHTML = `<div class="ce">${catImgHtml(cat, 'cat-sprite-sm')}</div>
+      <div class="cn">${cat.name}</div>
+      <div class="cs">HP:${cat.maxHp} 速度:${cat.speed} 攻击:${cat.baseAttack}</div>`;
+    card.onclick = () => toggleTeamSelection(idx, card);
+    grid.appendChild(card);
+  });
+  
+  window._teamSelection = [];
+  window._selectingPlayer = playerNum;
+  updateTeamInfo();
+}
+
+function toggleTeamSelection(idx, card) {
+  const sel = window._teamSelection;
+  const pos = sel.indexOf(idx);
+  if (pos >= 0) {
+    sel.splice(pos, 1);
+    card.classList.remove('in-team');
+  } else {
+    if (sel.length >= 5) return;
+    sel.push(idx);
+    card.classList.add('in-team');
+  }
+  updateTeamInfo();
+}
+
+function updateTeamInfo() {
+  const sel = window._teamSelection || [];
+  const pn = window._selectingPlayer || 1;
+  document.getElementById('team-info').textContent = `玩家${pn} 已选择: ${sel.length} / 5`;
+  document.getElementById('team-start-btn').disabled = sel.length !== 5;
+}
+
+function confirmTeam() {
+  const sel = window._teamSelection;
+  if (sel.length !== 5) return;
+  const playerIdx = window._selectingPlayer - 1;
+  G.players[playerIdx].team = sel.map(i => cloneCat(ALL_CATS[i]));
+  G.players[playerIdx].lives = 4;
+
+  if (G.mode === 'local') {
+    if (window._teamPhase === 1) {
+      window._teamPhase = 2;
+      showTeamSelect(2);
+    } else {
+      showStarterSelect(1);
+    }
+  } else {
+    const shuffled = shuffle([...ALL_CATS]);
+    G.players[1].team = shuffled.slice(0, 5).map(c => cloneCat(c));
+    G.players[1].lives = 4;
+    showStarterSelect(1);
+  }
+}
+
+function showStarterSelect(playerNum) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('starter-screen').classList.add('active');
+  
+  const playerIdx = playerNum - 1;
+  const title = document.getElementById('starter-screen').querySelector('h2');
+  title.textContent = `🎯 玩家${playerNum} 选择首发精灵`;
+  window._starterPhase = playerNum;
+  
+  const grid = document.getElementById('starter-grid');
+  grid.innerHTML = '';
+  G.players[playerIdx].team.forEach((cat, idx) => {
+    const card = document.createElement('div');
+    card.className = 'starter-card';
+    card.innerHTML = `<div class="se">${catImgHtml(cat, 'cat-sprite-sm')}</div>
+      <div class="sn">${cat.name}</div>
+      <div class="ss">HP:${cat.maxHp}/${cat.maxHp}</div>`;
+    card.onclick = () => setStarter(playerIdx, idx);
+    grid.appendChild(card);
+  });
+}
+
+function setStarter(playerIdx, catIdx) {
+  G.players[playerIdx].starter = catIdx;
+  G.players[playerIdx].activeIdx = catIdx;
+
+  if (G.mode === 'local' && window._starterPhase === 1) {
+    showStarterSelect(2);
+  } else {
+    startBattle();
+  }
+}
+
+function startBattle() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('battle-screen').classList.add('active');
+  
+  // Auto-set AI starter for single player
+  if (G.players[1].activeIdx === -1) {
+    const aiStarter = rand(0, G.players[1].team.length - 1);
+    G.players[1].activeIdx = aiStarter;
+    G.players[1].starter = aiStarter;
+  }
+  
+  G.scene = pick(SCENES);
+  document.getElementById('battle-scene-display').textContent = G.scene;
+  const sceneClass = G.scene.includes('草地') ? 'scene-grass' : G.scene.includes('平原') ? 'scene-plains' : G.scene.includes('高山') ? 'scene-mountain' : 'scene-sea';
+  document.getElementById('battle-screen').className = `screen active ${sceneClass}`;
+  
+  G.turn = 1;
+  G.phase = 'choose';
+  G.logs = [];
+  G.isProcessing = false;
+  G.princessTransfer = [false, false];
+  
+  renderBattle();
+  renderLog();
+  
+  // AI auto-act
+  if (G.mode === 'single') {
+    disableUI();
+    setTimeout(() => {
+      aiDecide(1);
+      if (G.players[1].confirmed) {
+        renderBattle();
+        enableUI();
+      }
+    }, 500);
+  }
+  
+  // Keyboard controls for local multiplayer
+  if (G.mode === 'local') {
+    setupKeyboardControls();
+  }
+}
+
+function setupKeyboardControls() {
+  document.removeEventListener('keydown', handleKeyDown);
+  document.addEventListener('keydown', handleKeyDown);
+}
+
+function handleKeyDown(e) {
+  if (G.phase !== 'choose' || G.isProcessing) return;
+  const key = e.key;
+  
+  // Player 1: WASD + Space
+  if (key === 'w' || key === 'W') {
+    e.preventDefault();
+    navigateSkill(0, -1);
+  } else if (key === 's' || key === 'S') {
+    e.preventDefault();
+    navigateSkill(0, 1);
+  } else if (key === ' ' || key === 'Space') {
+    e.preventDefault();
+    if (!G.players[0].confirmed && G.players[0].action) {
+      confirmAction(0);
+    }
+  } else if (key === 'a' || key === 'A') {
+    e.preventDefault();
+    if (!G.players[0].confirmed) openSwitchPanel(0);
+  }
+  
+  // Player 2: Arrow keys + Enter
+  if (key === 'ArrowUp') {
+    e.preventDefault();
+    navigateSkill(1, -1);
+  } else if (key === 'ArrowDown') {
+    e.preventDefault();
+    navigateSkill(1, 1);
+  } else if (key === 'Enter') {
+    e.preventDefault();
+    if (!G.players[1].confirmed && G.players[1].action) {
+      confirmAction(1);
+    }
+  } else if (key === 'ArrowLeft') {
+    e.preventDefault();
+    if (!G.players[1].confirmed) openSwitchPanel(1);
+  }
+}
+
+let _navIdx = [0, 0];
+
+function navigateSkill(playerIdx, dir) {
+  const p = G.players[playerIdx];
+  if (p.confirmed) return;
+  const cat = p.team[p.activeIdx];
+  if (!cat || cat.fainted) return;
+  
+  _navIdx[playerIdx] = Math.max(0, Math.min(cat.skills.length - 1, _navIdx[playerIdx] + dir));
+  const idx = _navIdx[playerIdx];
+  const skill = cat.skills[idx];
+  if (skill.cost <= cat.energy) {
+    selectSkill(playerIdx, idx);
+  }
+}
+
+function restartGame() {
+  document.getElementById('game-over-overlay').classList.remove('active');
+  hideReplacementUI();
+  replacementResolve = null;
+  G = {
+    mode: '', difficulty: 'normal', scene: '', turn: 0, phase: 'choose',
+    players: [
+      { lives: 4, maxLives: 4, team: [], activeIdx: -1, starter: -1, action: null, confirmed: false, isAI: false, switchTarget: -1 },
+      { lives: 4, maxLives: 4, team: [], activeIdx: -1, starter: -1, action: null, confirmed: false, isAI: false, switchTarget: -1 }
+    ],
+    logs: [], isProcessing: false, princessTransfer: [false, false]
+  };
+  _navIdx = [0, 0];
+  window._teamPhase = undefined;
+  window._teamSelection = undefined;
+  window._selectingPlayer = undefined;
+  window._starterPhase = undefined;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('menu-screen').classList.add('active');
+}
+
+// ===================== INIT =====================
+document.addEventListener('click', (e) => {
+  for (let i = 1; i <= 2; i++) {
+    const panel = document.getElementById(`switch-panel-${i}`);
+    if (panel.classList.contains('active')) {
+      const btn = document.getElementById(`switch-btn-p${i}`);
+      if (!panel.contains(e.target) && !btn.contains(e.target)) {
+        panel.classList.remove('active');
+      }
+    }
+  }
+});
+
+// Close switch panels on click outside
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('menu-screen').classList.add('active');
+});
+</script>
+</body>
+</html>
